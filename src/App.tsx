@@ -19,7 +19,10 @@ const Settings = lazy(() => import("./pages/Settings"));
 // Loading indicator
 function PageLoader() {
   return (
-    <div className="flex min-h-[400px] flex-col items-center justify-center gap-4">
+    <div
+      role="status"
+      className="flex min-h-[400px] flex-col items-center justify-center gap-4"
+    >
       <div className="h-10 w-10 animate-spin rounded-full border-4 border-indigo-500/20 border-t-indigo-500" />
 
       <p className="text-sm text-zinc-500">Loading workspace...</p>
@@ -27,7 +30,6 @@ function PageLoader() {
   );
 }
 
-// Page descriptions
 const pageDescriptions: Record<string, string> = {
   Overview: "Small steps today. Big results tomorrow.",
   Assignments: "Organize and manage your academic workload.",
@@ -56,9 +58,13 @@ function App() {
     defaultProfile,
   );
 
+  function toggleTheme() {
+    setDarkMode((previous) => !previous);
+  }
+
   return (
     <div
-      className={`flex min-h-screen ${
+      className={`flex min-h-screen flex-col lg:flex-row ${
         darkMode ? "bg-[#09090b] text-zinc-100" : "bg-zinc-50 text-zinc-900"
       }`}
     >
@@ -66,17 +72,18 @@ function App() {
         activePage={activePage}
         setActivePage={setActivePage}
         darkMode={darkMode}
-        toggleTheme={() => setDarkMode((previous) => !previous)}
+        toggleTheme={toggleTheme}
+        profile={profile}
       />
 
-      <main className="min-w-0 flex-1 p-6 lg:p-8">
+      <main className="w-full min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
         <p className="mb-2 text-xs font-semibold tracking-widest text-indigo-500">
           YOUR PRODUCTIVITY SPACE
         </p>
 
-        <h1 className="text-3xl font-bold">
+        <h1 className="break-words text-2xl font-bold sm:text-3xl">
           {activePage === "Overview"
-            ? `Welcome back, ${profile.name}!`
+            ? `Welcome back, ${profile.name.trim() || "Student"}!`
             : activePage}
         </h1>
 
@@ -128,7 +135,7 @@ function App() {
           {activePage === "Settings" && (
             <Settings
               darkMode={darkMode}
-              toggleTheme={() => setDarkMode((previous) => !previous)}
+              toggleTheme={toggleTheme}
               profile={profile}
               setProfile={setProfile}
             />
