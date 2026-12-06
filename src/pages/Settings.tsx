@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import type { StudentProfile } from "../types/profile";
+import { notify } from "../lib/notifications";
 
 import {
   downloadBackup,
@@ -36,8 +37,7 @@ export default function Settings({
   setProfile,
 }: SettingsProps) {
   const [draft, setDraft] = useState(profile);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+  const [restoring, setRestoring] = useState(false);
 
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -45,7 +45,7 @@ export default function Settings({
     ? "border-zinc-800 bg-zinc-900/50"
     : "border-zinc-200 bg-white";
 
-  const input = `w-full rounded-lg border px-4 py-3 text-sm outline-none focus:border-indigo-500 ${
+  const input = `w-full rounded-lg border px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 ${
     darkMode ? "border-zinc-800 bg-zinc-950" : "border-zinc-200 bg-zinc-50"
   }`;
 
@@ -70,8 +70,18 @@ export default function Settings({
 
     setProfile(updated);
     setDraft(updated);
-    setError("");
-    setMessage("Your profile has been saved.");
+
+    notify("Your profile has been updated.", "success");
+  }
+
+  function handleExport() {
+    try {
+      downloadBackup();
+
+      notify("Your backup download has started.", "success");
+    } catch {
+      notify("Unable to export your backup.", "error");
+    }
   }
 
   async function handleRestore(file: File) {
@@ -81,15 +91,23 @@ export default function Settings({
 
     if (!confirmed) return;
 
+    setRestoring(true);
+
     try {
       await restoreBackup(file);
-      window.alert("Backup restored successfully.");
-      window.location.reload();
-    } catch (err) {
-      setMessage("");
-      setError(
-        err instanceof Error ? err.message : "Unable to restore backup.",
+
+      notify("Backup restored. Reloading workspace...", "success");
+
+      window.setTimeout(() => {
+        window.location.reload();
+      }, 1200);
+    } catch (error) {
+      notify(
+        error instanceof Error ? error.message : "Unable to restore backup.",
+        "error",
       );
+
+      setRestoring(false);
     }
   }
 
@@ -100,39 +118,44 @@ export default function Settings({
 
     if (confirmation !== "RESET") return;
 
-    resetWorkspace();
-    window.location.reload();
+    try {
+      resetWorkspace();
+      window.location.reload();
+    } catch {
+      notify("Unable to completely reset the workspace.", "error");
+    }
+  }
+
+  function storageSize() {
+    try {
+      return formatStorageSize(getStorageUsage());
+    } catch {
+      return "Unavailable";
+    }
   }
 
   return (
     <div className="mt-8 max-w-4xl space-y-6">
-      {message && (
-        <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-4 text-sm text-emerald-500">
-          {message}
-        </div>
-      )}
-
-      {error && (
-        <div className="rounded-lg border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-500">
-          {error}
-        </div>
-      )}
-
       {/* Personal profile */}
-      <section className={`rounded-2xl border p-6 ${card}`}>
+      <section className={`rounded-2xl border p-4 sm:p-6 ${card}`}>
         <div className="mb-6 flex items-center gap-3">
           <User size={20} className="text-indigo-500" />
           <h2 className="text-lg font-semibold">Personal profile</h2>
         </div>
 
         <div className="mb-6 flex items-center gap-4">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-indigo-600 text-2xl font-bold text-white">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-2xl font-bold text-white">
             {initials}
           </div>
 
-          <div>
-            <h3 className="text-xl font-semibold">{draft.name || "Student"}</h3>
-            <p className="text-sm text-zinc-500">Personal workspace</p>
+          <div className="min-w-0">
+            <h3 className="break-words text-xl font-semibold">
+              {draft.name || "Student"}
+            </h3>
+
+            <p className="text-sm text-zinc-500">
+              {draft.college || "Personal workspace"}
+            </p>
           </div>
         </div>
 
@@ -152,7 +175,7 @@ export default function Settings({
                 className={input}
                 value={draft[field]}
                 placeholder={placeholder}
-                onChange={(e) => updateField(field, e.target.value)}
+                onChange={(event) => updateField(field, event.target.value)}
               />
             </label>
           ))}
@@ -166,11 +189,12 @@ export default function Settings({
             rows={3}
             value={draft.bio}
             placeholder="Write something about yourself..."
-            onChange={(e) => updateField("bio", e.target.value)}
+            onChange={(event) => updateField("bio", event.target.value)}
           />
         </label>
 
         <button
+          type="button"
           onClick={saveProfile}
           className="mt-5 flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-3 text-sm font-medium text-white hover:bg-indigo-500"
         >
@@ -180,19 +204,21 @@ export default function Settings({
       </section>
 
       {/* Appearance */}
-      <section className={`rounded-2xl border p-6 ${card}`}>
+      <section className={`rounded-2xl border p-4 sm:p-6 ${card}`}>
         <h2 className="mb-2 text-lg font-semibold">Appearance</h2>
 
         <p className="mb-5 text-sm text-zinc-500">
           Customize your workspace theme.
         </p>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
           <button
+            type="button"
+            aria-pressed={darkMode}
             onClick={() => {
               if (!darkMode) toggleTheme();
             }}
-            className={`rounded-xl border-2 bg-zinc-950 p-5 text-white ${
+            className={`rounded-xl border-2 bg-zinc-950 p-4 text-white ${
               darkMode ? "border-indigo-500" : "border-zinc-800"
             }`}
           >
@@ -204,10 +230,12 @@ export default function Settings({
           </button>
 
           <button
+            type="button"
+            aria-pressed={!darkMode}
             onClick={() => {
               if (darkMode) toggleTheme();
             }}
-            className={`rounded-xl border-2 bg-white p-5 text-zinc-900 ${
+            className={`rounded-xl border-2 bg-white p-4 text-zinc-900 ${
               !darkMode ? "border-indigo-500" : "border-zinc-200"
             }`}
           >
@@ -221,7 +249,7 @@ export default function Settings({
       </section>
 
       {/* Data management */}
-      <section className={`rounded-2xl border p-6 ${card}`}>
+      <section className={`rounded-2xl border p-4 sm:p-6 ${card}`}>
         <h2 className="mb-2 text-lg font-semibold">Data management</h2>
 
         <p className="mb-6 text-sm text-zinc-500">
@@ -239,14 +267,14 @@ export default function Settings({
             </div>
 
             <span className="font-semibold text-indigo-500">
-              {formatStorageSize(getStorageUsage())}
+              {storageSize()}
             </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
             <Download className="shrink-0 text-indigo-500" />
 
-            <div className="flex-1">
+            <div className="min-w-[150px] flex-1">
               <h3 className="font-medium">Export backup</h3>
 
               <p className="text-sm text-zinc-500">
@@ -255,8 +283,10 @@ export default function Settings({
             </div>
 
             <button
-              onClick={downloadBackup}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm text-white hover:bg-indigo-500"
+              type="button"
+              disabled={restoring}
+              onClick={handleExport}
+              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm text-white hover:bg-indigo-500 disabled:opacity-50"
             >
               Export JSON
             </button>
@@ -265,7 +295,7 @@ export default function Settings({
           <div className="flex flex-wrap items-center gap-4">
             <Upload className="shrink-0 text-indigo-500" />
 
-            <div className="flex-1">
+            <div className="min-w-[150px] flex-1">
               <h3 className="font-medium">Restore backup</h3>
 
               <p className="text-sm text-zinc-500">
@@ -278,26 +308,33 @@ export default function Settings({
               type="file"
               accept=".json,application/json"
               className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                e.target.value = "";
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+
+                event.target.value = "";
 
                 if (file) void handleRestore(file);
               }}
             />
 
             <button
+              type="button"
+              disabled={restoring}
               onClick={() => fileInput.current?.click()}
-              className="rounded-lg border border-indigo-500 px-4 py-2 text-sm text-indigo-500"
+              className="rounded-lg border border-indigo-500 px-4 py-2 text-sm text-indigo-500 disabled:opacity-50"
             >
-              Import JSON
+              {restoring ? "Restoring..." : "Import JSON"}
             </button>
           </div>
 
           <div className="flex items-start gap-3 rounded-xl bg-emerald-500/10 p-4">
             <ShieldCheck className="shrink-0 text-emerald-500" />
 
-            <p className="text-sm text-emerald-600 dark:text-emerald-400">
+            <p
+              className={`text-sm ${
+                darkMode ? "text-emerald-400" : "text-emerald-700"
+              }`}
+            >
               StudyOS stores your workspace data locally in your browser. Keep
               regular backups to prevent accidental data loss.
             </p>
@@ -306,9 +343,10 @@ export default function Settings({
       </section>
 
       {/* About */}
-      <section className={`rounded-2xl border p-6 ${card}`}>
+      <section className={`rounded-2xl border p-4 sm:p-6 ${card}`}>
         <div className="mb-5 flex items-center gap-3">
           <Info className="text-indigo-500" />
+
           <h2 className="text-lg font-semibold">About StudyOS</h2>
         </div>
 
@@ -322,7 +360,8 @@ export default function Settings({
           ].map(([label, value]) => (
             <div key={label} className="flex justify-between gap-4">
               <span className="text-zinc-500">{label}</span>
-              <span className="font-medium">{value}</span>
+
+              <span className="text-right font-medium">{value}</span>
             </div>
           ))}
         </div>
@@ -333,9 +372,10 @@ export default function Settings({
       </section>
 
       {/* Danger zone */}
-      <section className="rounded-2xl border border-red-500/30 bg-red-500/5 p-6">
+      <section className="rounded-2xl border border-red-500/30 bg-red-500/5 p-4 sm:p-6">
         <div className="mb-3 flex items-center gap-3 text-red-500">
           <Trash2 size={20} />
+
           <h2 className="text-lg font-semibold">Danger zone</h2>
         </div>
 
@@ -345,8 +385,10 @@ export default function Settings({
         </p>
 
         <button
+          type="button"
+          disabled={restoring}
           onClick={handleReset}
-          className="rounded-lg bg-red-600 px-5 py-3 text-sm font-medium text-white hover:bg-red-500"
+          className="rounded-lg bg-red-600 px-5 py-3 text-sm font-medium text-white hover:bg-red-500 disabled:opacity-50"
         >
           Reset workspace
         </button>
