@@ -7,28 +7,58 @@ import {
   Plus,
   Timer,
 } from 'lucide-react'
+
 import type { Assignment } from '../types/assignment'
+import type { useFocusTimer } from '../hooks/useFocusTimer'
+
+import {
+  getTotalStudyMinutes,
+  formatStudyTime,
+  getWeeklyActivity,
+  getStudyStreak,
+} from '../lib/analytics'
 
 type OverviewProps = {
   darkMode: boolean
   setActivePage: (page: string) => void
   assignments: Assignment[]
+  timer: ReturnType<typeof useFocusTimer>
 }
 
 export default function Overview({
   darkMode,
   setActivePage,
   assignments,
+  timer,
 }: OverviewProps) {
   const pending = assignments.filter(task => !task.completed)
   const completed = assignments.filter(task => task.completed)
+
+  const totalMinutes = getTotalStudyMinutes(timer.sessions)
+  const streak = getStudyStreak(timer.sessions)
+  const weeklyActivity = getWeeklyActivity(timer.sessions)
+
+  const maxMinutes = Math.max(
+    1,
+    ...weeklyActivity.map(day => day.minutes)
+  )
 
   const upcoming = [...pending]
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
     .slice(0, 5)
 
+  const minutes = Math.floor(timer.secondsLeft / 60)
+  const seconds = timer.secondsLeft % 60
+
+  const timeDisplay =
+    `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+
   const stats = [
-    { label: 'Study time', value: '0h', icon: Clock },
+    {
+      label: 'Study time',
+      value: formatStudyTime(totalMinutes),
+      icon: Clock,
+    },
     {
       label: 'Pending tasks',
       value: pending.length,
@@ -39,7 +69,11 @@ export default function Overview({
       value: completed.length,
       icon: CheckCircle2,
     },
-    { label: 'Study streak', value: '0 days', icon: Flame },
+    {
+      label: 'Study streak',
+      value: `${streak} ${streak === 1 ? 'day' : 'days'}`,
+      icon: Flame,
+    },
   ]
 
   const cardStyle = darkMode
@@ -79,23 +113,44 @@ export default function Overview({
           </h2>
 
           <p className="mt-1 text-sm text-zinc-500">
-            Your study activity will appear here.
+            {formatStudyTime(
+              weeklyActivity.reduce(
+                (total, day) => total + day.minutes,
+                0
+              )
+            )} studied this week
           </p>
 
-          <div className="mt-8 flex h-40 items-end justify-around gap-3">
-            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(
-              day => (
+          <div className="mt-8 flex h-44 items-end justify-around gap-3">
+            {weeklyActivity.map(day => (
+              <div
+                key={day.day}
+                className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2"
+              >
+                <span className="text-xs text-zinc-500">
+                  {day.minutes > 0 ? `${day.minutes}m` : ''}
+                </span>
+
                 <div
-                  key={day}
-                  className="flex flex-1 flex-col items-center gap-3"
-                >
-                  <div className="h-1 w-full rounded-full bg-indigo-500/30" />
-                  <span className="text-xs text-zinc-500">
-                    {day}
-                  </span>
-                </div>
-              )
-            )}
+                  title={`${day.day}: ${day.minutes} minutes`}
+                  className={`w-full rounded-t-md transition-all duration-500 ${
+                    day.minutes > 0
+                      ? 'bg-indigo-500'
+                      : 'bg-indigo-500/20'
+                  }`}
+                  style={{
+                    height: `${Math.max(
+                      4,
+                      (day.minutes / maxMinutes) * 130
+                    )}px`,
+                  }}
+                />
+
+                <span className="text-xs text-zinc-500">
+                  {day.day}
+                </span>
+              </div>
+            ))}
           </div>
         </section>
 
@@ -108,9 +163,13 @@ export default function Overview({
           </div>
 
           <div className="my-6 flex justify-center">
-            <div className="flex h-36 w-36 items-center justify-center rounded-full border-4 border-indigo-500">
-              <span className="text-3xl font-bold">
-                25:00
+            <div className="flex h-36 w-36 flex-col items-center justify-center rounded-full border-4 border-indigo-500">
+              <span className="text-3xl font-bold tabular-nums">
+                {timeDisplay}
+              </span>
+
+              <span className="mt-1 text-xs text-zinc-500">
+                {timer.running ? 'Running' : 'Not running'}
               </span>
             </div>
           </div>
@@ -124,9 +183,7 @@ export default function Overview({
         </section>
       </div>
 
-      <section
-        className={`rounded-xl border p-6 ${cardStyle}`}
-      >
+      <section className={`rounded-xl border p-6 ${cardStyle}`}>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h2 className="text-lg font-semibold">
             Upcoming assignments
@@ -147,9 +204,11 @@ export default function Overview({
               size={40}
               className="mb-4 text-zinc-500"
             />
+
             <h3 className="font-medium">
               No pending assignments
             </h3>
+
             <p className="mt-2 text-sm text-zinc-500">
               You're all caught up!
             </p>

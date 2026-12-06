@@ -59,10 +59,11 @@ function App() {
 
         {activePage === 'Overview' && (
           <Overview
-            darkMode={darkMode}
-            setActivePage={setActivePage}
-            assignments={assignments}
-          />
+  darkMode={darkMode}
+  setActivePage={setActivePage}
+  assignments={assignments}
+  timer={timer}
+/>
         )}
 
         {activePage === 'Assignments' && (
