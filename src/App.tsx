@@ -3,7 +3,9 @@ import { useState } from 'react'
 import Sidebar from './components/Sidebar'
 import Overview from './pages/Overview'
 import Assignments from './pages/Assignments'
+import FocusTimer from './pages/FocusTimer'
 import { useLocalStorage } from './hooks/useLocalStorage'
+import { useFocusTimer } from './hooks/useFocusTimer'
 import type { Assignment } from './types/assignment'
 
 function App() {
@@ -14,10 +16,10 @@ function App() {
     true
   )
 
-  const [assignments, setAssignments] = useLocalStorage<Assignment[]>(
-    'studyos-assignments',
-    []
-  )
+  const [assignments, setAssignments] =
+    useLocalStorage<Assignment[]>('studyos-assignments', [])
+
+  const timer = useFocusTimer()
 
   return (
     <div
@@ -35,7 +37,6 @@ function App() {
       />
 
       <main className="min-w-0 flex-1 p-6 lg:p-8">
-
         <p className="mb-2 text-xs font-semibold tracking-widest text-indigo-500">
           YOUR PRODUCTIVITY SPACE
         </p>
@@ -51,15 +52,17 @@ function App() {
             ? 'Small steps today. Big results tomorrow.'
             : activePage === 'Assignments'
               ? 'Organize and manage your academic workload.'
-              : 'This workspace is under development.'}
+              : activePage === 'Focus Timer'
+                ? 'Stay focused. Make every minute count.'
+                : 'This workspace is under development.'}
         </p>
 
         {activePage === 'Overview' && (
           <Overview
-  darkMode={darkMode}
-  setActivePage={setActivePage}
-  assignments={assignments}
-/>
+            darkMode={darkMode}
+            setActivePage={setActivePage}
+            assignments={assignments}
+          />
         )}
 
         {activePage === 'Assignments' && (
@@ -70,6 +73,12 @@ function App() {
           />
         )}
 
+        {activePage === 'Focus Timer' && (
+          <FocusTimer
+            darkMode={darkMode}
+            timer={timer}
+          />
+        )}
       </main>
     </div>
   )
