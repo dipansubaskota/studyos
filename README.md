@@ -97,3 +97,11 @@ See [CHANGELOG.md](CHANGELOG.md). Version 1.0.0 is prepared locally; public rele
 [MIT](LICENSE) — Copyright (c) 2026 Dipansu Baskota.
 
 Built for students, by a student.
+
+## Live Demo
+
+[Launch StudyOS](https://studyos-murex-three.vercel.app/)
+
+StudyOS is freely accessible online and can be installed
+as a Progressive Web App on supported devices.
+
