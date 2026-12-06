@@ -10,6 +10,9 @@ import { useFocusTimer } from "./hooks/useFocusTimer";
 import type { Assignment } from "./types/assignment";
 import GPACalculator from "./pages/GPACalculator";
 import Analytics from "./pages/Analytics";
+import Settings from "./pages/Settings";
+import { defaultProfile } from "./types/profile";
+import type { StudentProfile } from "./types/profile";
 
 const pageDescriptions: Record<string, string> = {
   Overview: "Small steps today. Big results tomorrow.",
@@ -19,6 +22,7 @@ const pageDescriptions: Record<string, string> = {
   Calendar: "Stay ahead of your academic deadlines.",
   "GPA Calculator": "Track your academic performance.",
   Analytics: "Understand your habits. Improve your performance.",
+  Settings: "Make StudyOS truly yours.",
 };
 
 function App() {
@@ -32,6 +36,11 @@ function App() {
   );
 
   const timer = useFocusTimer();
+
+  const [profile, setProfile] = useLocalStorage<StudentProfile>(
+    "studyos-profile",
+    defaultProfile,
+  );
 
   return (
     <div
@@ -52,7 +61,9 @@ function App() {
         </p>
 
         <h1 className="text-3xl font-bold">
-          {activePage === "Overview" ? "Welcome back, Student!" : activePage}
+          {activePage === "Overview"
+            ? `Welcome back, ${profile.name}!`
+            : activePage}
         </h1>
 
         <p className="mt-2 text-sm text-zinc-500">
@@ -95,6 +106,15 @@ function App() {
             darkMode={darkMode}
             assignments={assignments}
             sessions={timer.sessions}
+          />
+        )}
+
+        {activePage === "Settings" && (
+          <Settings
+            darkMode={darkMode}
+            toggleTheme={() => setDarkMode((previous) => !previous)}
+            profile={profile}
+            setProfile={setProfile}
           />
         )}
       </main>
