@@ -1,12 +1,22 @@
-import Notes from './pages/Notes'
+
 import { useState } from 'react'
 import Sidebar from './components/Sidebar'
 import Overview from './pages/Overview'
 import Assignments from './pages/Assignments'
 import FocusTimer from './pages/FocusTimer'
+import Notes from './pages/Notes'
+import Calendar from './pages/Calendar'
 import { useLocalStorage } from './hooks/useLocalStorage'
 import { useFocusTimer } from './hooks/useFocusTimer'
 import type { Assignment } from './types/assignment'
+
+const pageDescriptions: Record<string, string> = {
+  Overview: 'Small steps today. Big results tomorrow.',
+  Assignments: 'Organize and manage your academic workload.',
+  'Focus Timer': 'Stay focused. Make every minute count.',
+  Notes: 'Capture ideas. Organize knowledge.',
+  Calendar: 'Stay ahead of your academic deadlines.',
+}
 
 function App() {
   const [activePage, setActivePage] = useState('Overview')
@@ -48,26 +58,17 @@ function App() {
         </h1>
 
         <p className="mt-2 text-sm text-zinc-500">
-          {activePage === 'Overview'
-            ? 'Small steps today. Big results tomorrow.'
-            : activePage === 'Assignments'
-              ? 'Organize and manage your academic workload.'
-              : activePage === 'Focus Timer'
-                ? 'Stay focused. Make every minute count.'
-                :  activePage === 'Notes'
-  ? 'Capture ideas. Organize knowledge.'
-  : 'This workspace is under development.'
-                
-                }
+          {pageDescriptions[activePage] ||
+            'This workspace is under development.'}
         </p>
 
         {activePage === 'Overview' && (
           <Overview
-  darkMode={darkMode}
-  setActivePage={setActivePage}
-  assignments={assignments}
-  timer={timer}
-/>
+            darkMode={darkMode}
+            setActivePage={setActivePage}
+            assignments={assignments}
+            timer={timer}
+          />
         )}
 
         {activePage === 'Assignments' && (
@@ -84,9 +85,17 @@ function App() {
             timer={timer}
           />
         )}
+
         {activePage === 'Notes' && (
-  <Notes darkMode={darkMode} />
-)}
+          <Notes darkMode={darkMode} />
+        )}
+
+        {activePage === 'Calendar' && (
+          <Calendar
+            darkMode={darkMode}
+            assignments={assignments}
+          />
+        )}
       </main>
     </div>
   )
