@@ -7,23 +7,41 @@ import {
   Plus,
   Timer,
 } from 'lucide-react'
+import type { Assignment } from '../types/assignment'
 
 type OverviewProps = {
   darkMode: boolean
   setActivePage: (page: string) => void
+  assignments: Assignment[]
 }
-
-const stats = [
-  { label: 'Study time', value: '0h', icon: Clock },
-  { label: 'Pending tasks', value: '0', icon: ClipboardList },
-  { label: 'Completed tasks', value: '0', icon: CheckCircle2 },
-  { label: 'Study streak', value: '0 days', icon: Flame },
-]
 
 export default function Overview({
   darkMode,
   setActivePage,
+  assignments,
 }: OverviewProps) {
+  const pending = assignments.filter(task => !task.completed)
+  const completed = assignments.filter(task => task.completed)
+
+  const upcoming = [...pending]
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+    .slice(0, 5)
+
+  const stats = [
+    { label: 'Study time', value: '0h', icon: Clock },
+    {
+      label: 'Pending tasks',
+      value: pending.length,
+      icon: ClipboardList,
+    },
+    {
+      label: 'Completed tasks',
+      value: completed.length,
+      icon: CheckCircle2,
+    },
+    { label: 'Study streak', value: '0 days', icon: Flame },
+  ]
+
   const cardStyle = darkMode
     ? 'border-zinc-800 bg-zinc-900/50'
     : 'border-zinc-200 bg-white'
@@ -66,7 +84,7 @@ export default function Overview({
 
           <div className="mt-8 flex h-40 items-end justify-around gap-3">
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(
-              (day) => (
+              day => (
                 <div
                   key={day}
                   className="flex flex-1 flex-col items-center gap-3"
@@ -99,7 +117,7 @@ export default function Overview({
 
           <button
             onClick={() => setActivePage('Focus Timer')}
-            className="w-full rounded-lg bg-indigo-600 py-3 text-sm font-medium text-white transition hover:bg-indigo-500"
+            className="w-full rounded-lg bg-indigo-600 py-3 text-sm font-medium text-white hover:bg-indigo-500"
           >
             Open focus timer
           </button>
@@ -123,18 +141,63 @@ export default function Overview({
           </button>
         </div>
 
-        <div className="flex flex-col items-center py-12 text-center">
-          <ClipboardList
-            size={40}
-            className="mb-4 text-zinc-500"
-          />
+        {upcoming.length === 0 ? (
+          <div className="flex flex-col items-center py-12 text-center">
+            <ClipboardList
+              size={40}
+              className="mb-4 text-zinc-500"
+            />
+            <h3 className="font-medium">
+              No pending assignments
+            </h3>
+            <p className="mt-2 text-sm text-zinc-500">
+              You're all caught up!
+            </p>
+          </div>
+        ) : (
+          <div className="mt-5 space-y-3">
+            {upcoming.map(task => (
+              <div
+                key={task.id}
+                className="flex flex-wrap items-center gap-4 rounded-lg border border-zinc-500/20 p-4"
+              >
+                <ClipboardList
+                  size={20}
+                  className="text-indigo-500"
+                />
 
-          <h3 className="font-medium">No assignments yet</h3>
+                <div className="min-w-0 flex-1">
+                  <h3 className="break-words font-medium">
+                    {task.title}
+                  </h3>
 
-          <p className="mt-2 text-sm text-zinc-500">
-            Add your first assignment to get organized.
-          </p>
-        </div>
+                  <p className="mt-1 text-xs text-zinc-500">
+                    {task.subject} · Due {task.dueDate}
+                  </p>
+                </div>
+
+                <span
+                  className={`rounded-full px-3 py-1 text-xs ${
+                    task.priority === 'High'
+                      ? 'bg-red-500/10 text-red-500'
+                      : task.priority === 'Medium'
+                        ? 'bg-amber-500/10 text-amber-500'
+                        : 'bg-emerald-500/10 text-emerald-500'
+                  }`}
+                >
+                  {task.priority}
+                </span>
+              </div>
+            ))}
+
+            <button
+              onClick={() => setActivePage('Assignments')}
+              className="mt-2 text-sm font-medium text-indigo-500 hover:underline"
+            >
+              View all assignments
+            </button>
+          </div>
+        )}
       </section>
     </div>
   )
