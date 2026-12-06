@@ -1,18 +1,43 @@
 
+import { useState } from 'react'
+import Sidebar from './components/Sidebar'
+
 function App() {
+  const [activePage, setActivePage] = useState('Overview')
+  const [darkMode, setDarkMode] = useState(true)
+
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-zinc-950">
-      <h1 className="text-6xl font-bold text-indigo-400">
-        StudyOS
-      </h1>
+    <div
+      className={`flex min-h-screen ${
+        darkMode
+          ? 'bg-[#09090b] text-zinc-100'
+          : 'bg-zinc-50 text-zinc-900'
+      }`}
+    >
+      <Sidebar
+        activePage={activePage}
+        setActivePage={setActivePage}
+        darkMode={darkMode}
+        toggleTheme={() => setDarkMode(!darkMode)}
+      />
 
-      <p className="mt-4 text-xl text-zinc-400">
-        Your ultimate student workspace.
-      </p>
+      <main className="min-w-0 flex-1 p-8">
+        <p className="mb-2 text-xs font-semibold tracking-widest text-indigo-500">
+          YOUR PRODUCTIVITY SPACE
+        </p>
 
-      <button className="mt-8 rounded-xl bg-indigo-600 px-6 py-3 text-white hover:bg-indigo-500">
-        Get Started
-      </button>
+        <h1 className="text-3xl font-bold">
+          {activePage === 'Overview'
+            ? 'Welcome back, Student!'
+            : activePage}
+        </h1>
+
+        <p className="mt-2 text-sm text-zinc-500">
+          {activePage === 'Overview'
+            ? 'Small steps today. Big results tomorrow.'
+            : 'This workspace is under development.'}
+        </p>
+      </main>
     </div>
   )
 }
