@@ -352,7 +352,7 @@ export default function Settings({
             ["Version", __APP_VERSION__],
             ["Framework", "React + TypeScript"],
             ["Storage", "Browser local storage"],
-            ["Project", "Open-source (planned)"],
+            ["Project", "Open-source (MIT)"],
           ].map(([label, value]) => (
             <div key={label} className="flex justify-between gap-4">
               <span className="text-zinc-500">{label}</span>
