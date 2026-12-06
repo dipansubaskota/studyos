@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+﻿import { useState, useRef } from "react";
 import {
   User,
   Sun,
@@ -96,11 +96,7 @@ export default function Settings({
     try {
       await restoreBackup(file);
 
-      notify("Backup restored. Reloading workspace...", "success");
-
-      window.setTimeout(() => {
-        window.location.reload();
-      }, 1200);
+     window.location.reload();
     } catch (error) {
       notify(
         error instanceof Error ? error.message : "Unable to restore backup.",
@@ -353,7 +349,7 @@ export default function Settings({
         <div className="space-y-4 text-sm">
           {[
             ["Application", "StudyOS"],
-            ["Version", "0.1.0"],
+            ["Version", __APP_VERSION__],
             ["Framework", "React + TypeScript"],
             ["Storage", "Browser local storage"],
             ["Project", "Open-source (planned)"],
