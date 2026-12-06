@@ -4,6 +4,7 @@ import Sidebar from "./components/Sidebar";
 import Overview from "./pages/Overview";
 import ToastContainer from "./components/ToastContainer";
 import ErrorBoundary from "./components/ErrorBoundary";
+import PWAUpdater from "./components/PWAUpdater";
 
 import { useLocalStorage } from "./hooks/useLocalStorage";
 import { useFocusTimer } from "./hooks/useFocusTimer";
@@ -169,6 +170,8 @@ function App() {
       </main>
 
       <ToastContainer darkMode={darkMode} />
+
+      <PWAUpdater darkMode={darkMode} />
     </div>
   );
 }

@@ -10,8 +10,7 @@ export default defineConfig({
 
     VitePWA({
       registerType: "prompt",
-
-      injectRegister: "auto",
+      injectRegister: null,
 
       includeAssets: [
         "studyos.svg",
@@ -63,7 +62,6 @@ export default defineConfig({
         ],
 
         cleanupOutdatedCaches: true,
-
         navigateFallback: "index.html",
       },
 
