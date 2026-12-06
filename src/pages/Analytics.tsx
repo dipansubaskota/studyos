@@ -1,4 +1,5 @@
-import { useState } from "react";
+﻿import { useState } from "react";
+import { useCurrentDate } from "../hooks/useCurrentDate";
 import {
   Clock,
   Timer,
@@ -72,7 +73,7 @@ export default function Analytics({
 
   const bestDay = getBestStudyDay(filteredSessions);
 
-  const now = new Date();
+  const now = useCurrentDate();
 
   const today = [
     now.getFullYear(),

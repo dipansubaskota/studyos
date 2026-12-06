@@ -1,5 +1,6 @@
-
+﻿
 import { useState } from 'react'
+import { useCurrentDate } from '../hooks/useCurrentDate'
 import {
   ChevronLeft,
   ChevronRight,
@@ -67,7 +68,7 @@ export default function Calendar({
   const [category, setCategory] =
     useState<EventCategory>('Study')
 
-  const today = dateKey(new Date())
+  const today = dateKey(useCurrentDate())
 
   const year = currentMonth.getFullYear()
   const month = currentMonth.getMonth()
