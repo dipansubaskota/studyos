@@ -9,6 +9,7 @@ import { useLocalStorage } from "./hooks/useLocalStorage";
 import { useFocusTimer } from "./hooks/useFocusTimer";
 import type { Assignment } from "./types/assignment";
 import GPACalculator from "./pages/GPACalculator";
+import Analytics from "./pages/Analytics";
 
 const pageDescriptions: Record<string, string> = {
   Overview: "Small steps today. Big results tomorrow.",
@@ -17,6 +18,7 @@ const pageDescriptions: Record<string, string> = {
   Notes: "Capture ideas. Organize knowledge.",
   Calendar: "Stay ahead of your academic deadlines.",
   "GPA Calculator": "Track your academic performance.",
+  Analytics: "Understand your habits. Improve your performance.",
 };
 
 function App() {
@@ -86,6 +88,14 @@ function App() {
         )}
         {activePage === "GPA Calculator" && (
           <GPACalculator darkMode={darkMode} />
+        )}
+
+        {activePage === "Analytics" && (
+          <Analytics
+            darkMode={darkMode}
+            assignments={assignments}
+            sessions={timer.sessions}
+          />
         )}
       </main>
     </div>
