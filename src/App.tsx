@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import Sidebar from './components/Sidebar'
+import Overview from './pages/Overview'
 
 function App() {
   const [activePage, setActivePage] = useState('Overview')
@@ -21,7 +22,7 @@ function App() {
         toggleTheme={() => setDarkMode(!darkMode)}
       />
 
-      <main className="min-w-0 flex-1 p-8">
+      <main className="min-w-0 flex-1 p-6 lg:p-8">
         <p className="mb-2 text-xs font-semibold tracking-widest text-indigo-500">
           YOUR PRODUCTIVITY SPACE
         </p>
@@ -37,6 +38,13 @@ function App() {
             ? 'Small steps today. Big results tomorrow.'
             : 'This workspace is under development.'}
         </p>
+
+        {activePage === 'Overview' && (
+          <Overview
+            darkMode={darkMode}
+            setActivePage={setActivePage}
+          />
+        )}
       </main>
     </div>
   )

@@ -1,0 +1,141 @@
+
+import {
+  Clock,
+  ClipboardList,
+  CheckCircle2,
+  Flame,
+  Plus,
+  Timer,
+} from 'lucide-react'
+
+type OverviewProps = {
+  darkMode: boolean
+  setActivePage: (page: string) => void
+}
+
+const stats = [
+  { label: 'Study time', value: '0h', icon: Clock },
+  { label: 'Pending tasks', value: '0', icon: ClipboardList },
+  { label: 'Completed tasks', value: '0', icon: CheckCircle2 },
+  { label: 'Study streak', value: '0 days', icon: Flame },
+]
+
+export default function Overview({
+  darkMode,
+  setActivePage,
+}: OverviewProps) {
+  const cardStyle = darkMode
+    ? 'border-zinc-800 bg-zinc-900/50'
+    : 'border-zinc-200 bg-white'
+
+  return (
+    <div className="mt-8 space-y-6">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map(({ label, value, icon: Icon }) => (
+          <div
+            key={label}
+            className={`rounded-xl border p-5 ${cardStyle}`}
+          >
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-zinc-500">{label}</p>
+              <Icon size={19} className="text-indigo-500" />
+            </div>
+
+            <h2 className="mt-4 text-3xl font-bold">
+              {value}
+            </h2>
+
+            <p className="mt-2 text-xs text-zinc-500">
+              Your academic progress
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-3">
+        <section
+          className={`rounded-xl border p-6 xl:col-span-2 ${cardStyle}`}
+        >
+          <h2 className="text-lg font-semibold">
+            Weekly study activity
+          </h2>
+
+          <p className="mt-1 text-sm text-zinc-500">
+            Your study activity will appear here.
+          </p>
+
+          <div className="mt-8 flex h-40 items-end justify-around gap-3">
+            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(
+              (day) => (
+                <div
+                  key={day}
+                  className="flex flex-1 flex-col items-center gap-3"
+                >
+                  <div className="h-1 w-full rounded-full bg-indigo-500/30" />
+                  <span className="text-xs text-zinc-500">
+                    {day}
+                  </span>
+                </div>
+              )
+            )}
+          </div>
+        </section>
+
+        <section
+          className={`rounded-xl border p-6 ${cardStyle}`}
+        >
+          <div className="flex items-center gap-2">
+            <Timer size={20} className="text-indigo-500" />
+            <h2 className="font-semibold">Focus session</h2>
+          </div>
+
+          <div className="my-6 flex justify-center">
+            <div className="flex h-36 w-36 items-center justify-center rounded-full border-4 border-indigo-500">
+              <span className="text-3xl font-bold">
+                25:00
+              </span>
+            </div>
+          </div>
+
+          <button
+            onClick={() => setActivePage('Focus Timer')}
+            className="w-full rounded-lg bg-indigo-600 py-3 text-sm font-medium text-white transition hover:bg-indigo-500"
+          >
+            Open focus timer
+          </button>
+        </section>
+      </div>
+
+      <section
+        className={`rounded-xl border p-6 ${cardStyle}`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2 className="text-lg font-semibold">
+            Upcoming assignments
+          </h2>
+
+          <button
+            onClick={() => setActivePage('Assignments')}
+            className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm text-white hover:bg-indigo-500"
+          >
+            <Plus size={16} />
+            New assignment
+          </button>
+        </div>
+
+        <div className="flex flex-col items-center py-12 text-center">
+          <ClipboardList
+            size={40}
+            className="mb-4 text-zinc-500"
+          />
+
+          <h3 className="font-medium">No assignments yet</h3>
+
+          <p className="mt-2 text-sm text-zinc-500">
+            Add your first assignment to get organized.
+          </p>
+        </div>
+      </section>
+    </div>
+  )
+}
