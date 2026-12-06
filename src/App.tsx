@@ -1,4 +1,4 @@
-
+import Notes from './pages/Notes'
 import { useState } from 'react'
 import Sidebar from './components/Sidebar'
 import Overview from './pages/Overview'
@@ -54,7 +54,11 @@ function App() {
               ? 'Organize and manage your academic workload.'
               : activePage === 'Focus Timer'
                 ? 'Stay focused. Make every minute count.'
-                : 'This workspace is under development.'}
+                :  activePage === 'Notes'
+  ? 'Capture ideas. Organize knowledge.'
+  : 'This workspace is under development.'
+                
+                }
         </p>
 
         {activePage === 'Overview' && (
@@ -80,6 +84,9 @@ function App() {
             timer={timer}
           />
         )}
+        {activePage === 'Notes' && (
+  <Notes darkMode={darkMode} />
+)}
       </main>
     </div>
   )
