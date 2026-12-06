@@ -1,49 +1,47 @@
-
-import { useState } from 'react'
-import Sidebar from './components/Sidebar'
-import Overview from './pages/Overview'
-import Assignments from './pages/Assignments'
-import FocusTimer from './pages/FocusTimer'
-import Notes from './pages/Notes'
-import Calendar from './pages/Calendar'
-import { useLocalStorage } from './hooks/useLocalStorage'
-import { useFocusTimer } from './hooks/useFocusTimer'
-import type { Assignment } from './types/assignment'
+import { useState } from "react";
+import Sidebar from "./components/Sidebar";
+import Overview from "./pages/Overview";
+import Assignments from "./pages/Assignments";
+import FocusTimer from "./pages/FocusTimer";
+import Notes from "./pages/Notes";
+import Calendar from "./pages/Calendar";
+import { useLocalStorage } from "./hooks/useLocalStorage";
+import { useFocusTimer } from "./hooks/useFocusTimer";
+import type { Assignment } from "./types/assignment";
+import GPACalculator from "./pages/GPACalculator";
 
 const pageDescriptions: Record<string, string> = {
-  Overview: 'Small steps today. Big results tomorrow.',
-  Assignments: 'Organize and manage your academic workload.',
-  'Focus Timer': 'Stay focused. Make every minute count.',
-  Notes: 'Capture ideas. Organize knowledge.',
-  Calendar: 'Stay ahead of your academic deadlines.',
-}
+  Overview: "Small steps today. Big results tomorrow.",
+  Assignments: "Organize and manage your academic workload.",
+  "Focus Timer": "Stay focused. Make every minute count.",
+  Notes: "Capture ideas. Organize knowledge.",
+  Calendar: "Stay ahead of your academic deadlines.",
+  "GPA Calculator": "Track your academic performance.",
+};
 
 function App() {
-  const [activePage, setActivePage] = useState('Overview')
+  const [activePage, setActivePage] = useState("Overview");
 
-  const [darkMode, setDarkMode] = useLocalStorage(
-    'studyos-theme',
-    true
-  )
+  const [darkMode, setDarkMode] = useLocalStorage("studyos-theme", true);
 
-  const [assignments, setAssignments] =
-    useLocalStorage<Assignment[]>('studyos-assignments', [])
+  const [assignments, setAssignments] = useLocalStorage<Assignment[]>(
+    "studyos-assignments",
+    [],
+  );
 
-  const timer = useFocusTimer()
+  const timer = useFocusTimer();
 
   return (
     <div
       className={`flex min-h-screen ${
-        darkMode
-          ? 'bg-[#09090b] text-zinc-100'
-          : 'bg-zinc-50 text-zinc-900'
+        darkMode ? "bg-[#09090b] text-zinc-100" : "bg-zinc-50 text-zinc-900"
       }`}
     >
       <Sidebar
         activePage={activePage}
         setActivePage={setActivePage}
         darkMode={darkMode}
-        toggleTheme={() => setDarkMode(previous => !previous)}
+        toggleTheme={() => setDarkMode((previous) => !previous)}
       />
 
       <main className="min-w-0 flex-1 p-6 lg:p-8">
@@ -52,17 +50,15 @@ function App() {
         </p>
 
         <h1 className="text-3xl font-bold">
-          {activePage === 'Overview'
-            ? 'Welcome back, Student!'
-            : activePage}
+          {activePage === "Overview" ? "Welcome back, Student!" : activePage}
         </h1>
 
         <p className="mt-2 text-sm text-zinc-500">
           {pageDescriptions[activePage] ||
-            'This workspace is under development.'}
+            "This workspace is under development."}
         </p>
 
-        {activePage === 'Overview' && (
+        {activePage === "Overview" && (
           <Overview
             darkMode={darkMode}
             setActivePage={setActivePage}
@@ -71,7 +67,7 @@ function App() {
           />
         )}
 
-        {activePage === 'Assignments' && (
+        {activePage === "Assignments" && (
           <Assignments
             darkMode={darkMode}
             assignments={assignments}
@@ -79,26 +75,21 @@ function App() {
           />
         )}
 
-        {activePage === 'Focus Timer' && (
-          <FocusTimer
-            darkMode={darkMode}
-            timer={timer}
-          />
+        {activePage === "Focus Timer" && (
+          <FocusTimer darkMode={darkMode} timer={timer} />
         )}
 
-        {activePage === 'Notes' && (
-          <Notes darkMode={darkMode} />
-        )}
+        {activePage === "Notes" && <Notes darkMode={darkMode} />}
 
-        {activePage === 'Calendar' && (
-          <Calendar
-            darkMode={darkMode}
-            assignments={assignments}
-          />
+        {activePage === "Calendar" && (
+          <Calendar darkMode={darkMode} assignments={assignments} />
+        )}
+        {activePage === "GPA Calculator" && (
+          <GPACalculator darkMode={darkMode} />
         )}
       </main>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;
