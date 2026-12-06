@@ -22,3 +22,13 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Personal workspace backups
+studyos-backup-*.json
+
+# Test coverage
+coverage/

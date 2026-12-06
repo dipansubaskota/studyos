@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { RefreshCw, CheckCircle2, X } from "lucide-react";
 
@@ -10,22 +10,20 @@ export default function PWAUpdater({ darkMode }: PWAUpdaterProps) {
   const [updating, setUpdating] = useState(false);
   const [error, setError] = useState("");
 
+  const [registration, setRegistration] =
+    useState<ServiceWorkerRegistration | null>(null);
+
+  const [postponed, setPostponed] = useState(false);
+
   const {
     offlineReady: [offlineReady, setOfflineReady],
-    needRefresh: [needRefresh, setNeedRefresh],
+    needRefresh: [needRefresh],
     updateServiceWorker,
   } = useRegisterSW({
-    onRegisteredSW(_swUrl, registration) {
-      if (!registration) return;
-
-      window.setInterval(
-        () => {
-          if (navigator.onLine && !registration.installing) {
-            registration.update().catch(console.error);
-          }
-        },
-        60 * 60 * 1000,
-      );
+    onRegisteredSW(_swUrl, registeredWorker) {
+      if (registeredWorker) {
+        setRegistration(registeredWorker);
+      }
     },
 
     onRegisterError(error) {
@@ -33,9 +31,29 @@ export default function PWAUpdater({ darkMode }: PWAUpdaterProps) {
     },
   });
 
+  useEffect(() => {
+    if (!registration) return;
+
+    function checkForUpdates() {
+      if (navigator.onLine && !registration?.installing) {
+        registration?.update().catch(console.error);
+      }
+    }
+
+    const interval = window.setInterval(checkForUpdates, 60 * 60 * 1000);
+
+    window.addEventListener("online", checkForUpdates);
+
+    return () => {
+      window.clearInterval(interval);
+
+      window.removeEventListener("online", checkForUpdates);
+    };
+  }, [registration]);
+
   function dismiss() {
     setOfflineReady(false);
-    setNeedRefresh(false);
+    setPostponed(true);
     setError("");
   }
 
@@ -55,6 +73,19 @@ export default function PWAUpdater({ darkMode }: PWAUpdaterProps) {
       setError("Update failed. Please try again.");
       setUpdating(false);
     }
+  }
+
+  if (needRefresh && postponed) {
+    return (
+      <button
+        type="button"
+        onClick={() => setPostponed(false)}
+        className="fixed bottom-4 right-4 z-[90] flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-medium text-white shadow-lg hover:bg-indigo-500"
+      >
+        <RefreshCw size={16} />
+        Update available
+      </button>
+    );
   }
 
   if (!offlineReady && !needRefresh) {
@@ -142,7 +173,7 @@ export default function PWAUpdater({ darkMode }: PWAUpdaterProps) {
           ) : (
             <button
               type="button"
-              onClick={dismiss}
+              onClick={() => setOfflineReady(false)}
               className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500"
             >
               Awesome!
