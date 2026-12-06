@@ -1,107 +1,124 @@
-# StudyOS
+<div align="center">
+  <img src="public/studyos.svg" width="88" alt="StudyOS logo" />
+  <h1>StudyOS</h1>
+  <p><strong>Your studies. One workspace.</strong></p>
+  <p>A free, open-source, local-first productivity workspace for students.</p>
 
-**Your studies. One workspace.**
+  ![Version](https://img.shields.io/badge/version-1.0.0-4f46e5)
+  [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+  ![React](https://img.shields.io/badge/React-19-61DAFB)
+  ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6)
+  ![PWA](https://img.shields.io/badge/PWA-offline%20ready-7c3aed)
 
-StudyOS is a free, local-first student productivity application created by [Dipansu Baskota](https://github.com/dipansubaskota). It brings academic planning, focused study and progress tracking into a single responsive workspace. No account or backend is required.
+  **[Launch StudyOS](https://studyos-murex-three.vercel.app/)** · [Report a bug](https://github.com/dipansubaskota/studyos/issues)
+</div>
+
+![StudyOS dashboard in dark mode](docs/screenshots/overview-dark.png)
+
+## About
+
+StudyOS brings assignments, focus sessions, notes, deadlines and academic progress into one workspace. It runs in your browser without requiring an account or a backend database. Created by Dipansu Baskota as a student-led project with AI-assisted development.
 
 ## Features
 
 | Module | What it does |
 | --- | --- |
-| Overview | Assignment summaries, upcoming deadlines and study activity |
-| Assignments | Create, prioritize, filter and complete academic tasks |
-| Focus Timer | Configurable focus and break sessions with study history |
-| Notes | Searchable, categorized, pinned notes with Markdown preview and export |
-| Calendar | Assignment deadlines and personal academic events |
-| GPA Calculator | Credit-weighted semester and cumulative GPA with configurable grade scales |
-| Analytics | Study activity, assignment completion and academic progress charts |
-| Settings | Student profile, themes, JSON backups and workspace reset |
+| Overview | View upcoming assignments, study time and progress. |
+| Assignments | Organize deadlines, priorities and completion status. |
+| Focus Timer | Customize Pomodoro sessions and breaks; track completed sessions. |
+| Notes | Write Markdown notes with autosave, search, pinning and export. |
+| Calendar | See assignment deadlines and add personal academic events. |
+| GPA Calculator | Calculate credit-weighted semester and cumulative GPA with a configurable grade scale. |
+| Analytics | Review study activity, streaks and assignment completion. |
+| Settings | Personalize your profile and theme, export or restore backups. |
 
-StudyOS also supports responsive layouts, light and dark themes, installation as a Progressive Web App (PWA), offline access after caching, and user-controlled application updates.
+StudyOS supports responsive layouts, light and dark themes, and installation as a Progressive Web App on compatible browsers. Offline use is available after the application has been loaded and cached successfully.
+
+## Screenshots
+
+The following are genuine application captures using sample workspace data.
+
+| Light dashboard | Assignments |
+| --- | --- |
+| ![Light dashboard](docs/screenshots/overview-light.png) | ![Assignments](docs/screenshots/assignments.png) |
+
+| Focus timer — dark | Focus timer — light |
+| --- | --- |
+| ![Focus timer — dark](docs/screenshots/focus-dark.png) | ![Focus timer — light](docs/screenshots/focus-light.png) |
+
+| Notes | Calendar |
+| --- | --- |
+| ![Notes](docs/screenshots/notes.png) | ![Calendar](docs/screenshots/calendar.png) |
+
+| GPA calculator | Analytics |
+| --- | --- |
+| ![GPA calculator](docs/screenshots/gpa.png) | ![Analytics](docs/screenshots/analytics.png) |
+
+<details>
+<summary>Settings and mobile layout</summary>
+
+![Settings](docs/screenshots/settings.png)
+
+<img src="docs/screenshots/mobile.png" width="300" alt="StudyOS mobile dashboard" />
+
+</details>
 
 ## Technology stack
 
-React, TypeScript, Vite, Tailwind CSS, Lucide React, Recharts, React Markdown, remark-gfm, vite-plugin-pwa, Workbox and Oxlint. Workspace data is stored in browser localStorage.
+React, TypeScript, Vite, Tailwind CSS, Lucide React, Recharts, React Markdown, remark-gfm, and Vite PWA / Workbox. Data is stored using browser localStorage.
 
 ## Getting started
 
-Install Git and a Node.js version compatible with the project's dependencies (development was verified using Node.js 26.14.0 and npm 11.21.3).
+Use the [live application](https://studyos-murex-three.vercel.app/) or run it locally. Use a Node.js version supported by the installed Vite version (development was tested with Node.js 26) and npm.
 
-```sh
+```bash
 git clone https://github.com/dipansubaskota/studyos.git
 cd studyos
 npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite, normally http://localhost:5173/.
+Open the local URL printed by Vite.
 
-The clone command assumes the planned public repository is published at the address above. Until then, use your existing local checkout.
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start development server |
+| `npm run lint` | Run lint checks |
+| `npm run build` | Type-check and build for production |
+| `npm run preview` | Preview the production build locally |
 
-## Production build and checks
-
-```sh
-npm run lint
-npm run build
-npm run preview
-```
-
-Open the preview URL, normally http://localhost:4173/. The production output is in `dist/`. Preview is for local verification, not a production hosting server.
-
-## Installation and offline use
-
-Open a production deployment over HTTPS (or localhost for testing) in a compatible browser. Use the browser's install option when available. Allow the initial online visit to finish caching before going offline. Installation and offline behavior depend on browser support and available storage.
+Use the production build or live site to test service worker and offline behavior.
 
 ## Project structure
 
 ```text
-studyos/
-├── public/          # Branding and PWA icons
-├── src/
-│   ├── components/  # Navigation, notifications and error handling
-│   ├── hooks/       # Storage, date and timer hooks
-│   ├── lib/         # Analytics, GPA, validation and backup utilities
-│   ├── pages/       # Eight workspace modules
-│   ├── types/       # TypeScript data models
-│   ├── App.tsx
-│   └── main.tsx
-├── index.html
-├── package.json
-└── vite.config.ts
+src/
+  components/    Shared UI and application infrastructure
+  hooks/         Local storage, focus timer and date hooks
+  lib/           Analytics, GPA, backup and validation utilities
+  pages/         Workspace modules
+  types/         TypeScript data models
+public/          Application branding and PWA icons
+docs/screenshots/  Application screenshots
 ```
 
-## Privacy and backups
+## Privacy and limitations
 
-Workspace data stays in the browser's local storage; there is no application backend or account synchronization. Local storage and exported JSON backups are not encrypted by StudyOS. Hosting providers may independently collect access logs. Keep backups private and export them regularly from Settings. Clearing browser data can remove your workspace. Different browser profiles and origins (including development and preview ports) have separate data.
-
-## Known limitations
-
-- No cloud sync or multi-user collaboration; simultaneous tabs may overwrite each other's changes.
-- Unfinished focus sessions are not preserved across reloads.
-- Invalid stored data is protected from automatic overwrite, but recovery may require manual intervention. Corrupted backups may be rejected.
-- Backup restoration validates records and attempts rollback on write failure; it is not an atomic transaction. Partial backups merge matching keys.
-- GPA results depend on your institution's grading rules and are not official transcripts.
-- Manual feature checks, lint and production builds have been performed; comprehensive automated tests and accessibility audits have not been completed.
-- Four moderate development dependency audit findings remain; see [SECURITY.md](SECURITY.md).
+- Workspace data stays in browser local storage; there is no account system or cloud synchronization. Hosting and ordinary web requests may still involve network metadata.
+- Clearing site data or changing browsers, devices or origins can make saved workspace data unavailable. Export backups regularly and keep them private.
+- An unfinished focus session is not preserved across a page reload.
+- Backups are validated before restoration; local storage is not a transactional database. Backups are not encrypted by the application.
+- At the initial release preparation, lint and production builds passed and the production dependency audit reported zero findings. The full dependency audit reported four moderate development dependency findings. These are historical checks, not a guarantee of security.
+- Comprehensive automated testing is not yet in place. Browser and device compatibility may vary.
 
 ## Contributing
 
-Suggestions, bug reports and contributions are welcome once the repository is public. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before submitting changes.
-
-## Version history
-
-See [CHANGELOG.md](CHANGELOG.md). Version 1.0.0 is prepared locally; public release and deployment are pending.
+Feedback, bug reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidance and [SECURITY.md](SECURITY.md) for security reporting. See [CHANGELOG.md](CHANGELOG.md) for version history.
 
 ## License
 
-[MIT](LICENSE) — Copyright (c) 2026 Dipansu Baskota.
+StudyOS is licensed under the [MIT License](LICENSE).
+
+Copyright © 2026 Dipansu Baskota.
 
 Built for students, by a student.
-
-## Live Demo
-
-[Launch StudyOS](https://studyos-murex-three.vercel.app/)
-
-StudyOS is freely accessible online and can be installed
-as a Progressive Web App on supported devices.
-
