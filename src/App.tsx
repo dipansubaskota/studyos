@@ -1,19 +1,33 @@
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
 import Sidebar from "./components/Sidebar";
 import Overview from "./pages/Overview";
-import Assignments from "./pages/Assignments";
-import FocusTimer from "./pages/FocusTimer";
-import Notes from "./pages/Notes";
-import Calendar from "./pages/Calendar";
 import { useLocalStorage } from "./hooks/useLocalStorage";
 import { useFocusTimer } from "./hooks/useFocusTimer";
 import type { Assignment } from "./types/assignment";
-import GPACalculator from "./pages/GPACalculator";
-import Analytics from "./pages/Analytics";
-import Settings from "./pages/Settings";
 import { defaultProfile } from "./types/profile";
 import type { StudentProfile } from "./types/profile";
 
+// Lazy-loaded pages
+const Assignments = lazy(() => import("./pages/Assignments"));
+const FocusTimer = lazy(() => import("./pages/FocusTimer"));
+const Notes = lazy(() => import("./pages/Notes"));
+const Calendar = lazy(() => import("./pages/Calendar"));
+const GPACalculator = lazy(() => import("./pages/GPACalculator"));
+const Analytics = lazy(() => import("./pages/Analytics"));
+const Settings = lazy(() => import("./pages/Settings"));
+
+// Loading indicator
+function PageLoader() {
+  return (
+    <div className="flex min-h-[400px] flex-col items-center justify-center gap-4">
+      <div className="h-10 w-10 animate-spin rounded-full border-4 border-indigo-500/20 border-t-indigo-500" />
+
+      <p className="text-sm text-zinc-500">Loading workspace...</p>
+    </div>
+  );
+}
+
+// Page descriptions
 const pageDescriptions: Record<string, string> = {
   Overview: "Small steps today. Big results tomorrow.",
   Assignments: "Organize and manage your academic workload.",
@@ -71,52 +85,55 @@ function App() {
             "This workspace is under development."}
         </p>
 
-        {activePage === "Overview" && (
-          <Overview
-            darkMode={darkMode}
-            setActivePage={setActivePage}
-            assignments={assignments}
-            timer={timer}
-          />
-        )}
+        <Suspense fallback={<PageLoader />}>
+          {activePage === "Overview" && (
+            <Overview
+              darkMode={darkMode}
+              setActivePage={setActivePage}
+              assignments={assignments}
+              timer={timer}
+            />
+          )}
 
-        {activePage === "Assignments" && (
-          <Assignments
-            darkMode={darkMode}
-            assignments={assignments}
-            setAssignments={setAssignments}
-          />
-        )}
+          {activePage === "Assignments" && (
+            <Assignments
+              darkMode={darkMode}
+              assignments={assignments}
+              setAssignments={setAssignments}
+            />
+          )}
 
-        {activePage === "Focus Timer" && (
-          <FocusTimer darkMode={darkMode} timer={timer} />
-        )}
+          {activePage === "Focus Timer" && (
+            <FocusTimer darkMode={darkMode} timer={timer} />
+          )}
 
-        {activePage === "Notes" && <Notes darkMode={darkMode} />}
+          {activePage === "Notes" && <Notes darkMode={darkMode} />}
 
-        {activePage === "Calendar" && (
-          <Calendar darkMode={darkMode} assignments={assignments} />
-        )}
-        {activePage === "GPA Calculator" && (
-          <GPACalculator darkMode={darkMode} />
-        )}
+          {activePage === "Calendar" && (
+            <Calendar darkMode={darkMode} assignments={assignments} />
+          )}
 
-        {activePage === "Analytics" && (
-          <Analytics
-            darkMode={darkMode}
-            assignments={assignments}
-            sessions={timer.sessions}
-          />
-        )}
+          {activePage === "GPA Calculator" && (
+            <GPACalculator darkMode={darkMode} />
+          )}
 
-        {activePage === "Settings" && (
-          <Settings
-            darkMode={darkMode}
-            toggleTheme={() => setDarkMode((previous) => !previous)}
-            profile={profile}
-            setProfile={setProfile}
-          />
-        )}
+          {activePage === "Analytics" && (
+            <Analytics
+              darkMode={darkMode}
+              assignments={assignments}
+              sessions={timer.sessions}
+            />
+          )}
+
+          {activePage === "Settings" && (
+            <Settings
+              darkMode={darkMode}
+              toggleTheme={() => setDarkMode((previous) => !previous)}
+              profile={profile}
+              setProfile={setProfile}
+            />
+          )}
+        </Suspense>
       </main>
     </div>
   );
