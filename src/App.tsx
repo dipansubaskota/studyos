@@ -2,10 +2,22 @@
 import { useState } from 'react'
 import Sidebar from './components/Sidebar'
 import Overview from './pages/Overview'
+import Assignments from './pages/Assignments'
+import { useLocalStorage } from './hooks/useLocalStorage'
+import type { Assignment } from './types/assignment'
 
 function App() {
   const [activePage, setActivePage] = useState('Overview')
-  const [darkMode, setDarkMode] = useState(true)
+
+  const [darkMode, setDarkMode] = useLocalStorage(
+    'studyos-theme',
+    true
+  )
+
+  const [assignments, setAssignments] = useLocalStorage<Assignment[]>(
+    'studyos-assignments',
+    []
+  )
 
   return (
     <div
@@ -19,10 +31,11 @@ function App() {
         activePage={activePage}
         setActivePage={setActivePage}
         darkMode={darkMode}
-        toggleTheme={() => setDarkMode(!darkMode)}
+        toggleTheme={() => setDarkMode(previous => !previous)}
       />
 
       <main className="min-w-0 flex-1 p-6 lg:p-8">
+
         <p className="mb-2 text-xs font-semibold tracking-widest text-indigo-500">
           YOUR PRODUCTIVITY SPACE
         </p>
@@ -36,7 +49,9 @@ function App() {
         <p className="mt-2 text-sm text-zinc-500">
           {activePage === 'Overview'
             ? 'Small steps today. Big results tomorrow.'
-            : 'This workspace is under development.'}
+            : activePage === 'Assignments'
+              ? 'Organize and manage your academic workload.'
+              : 'This workspace is under development.'}
         </p>
 
         {activePage === 'Overview' && (
@@ -45,6 +60,15 @@ function App() {
             setActivePage={setActivePage}
           />
         )}
+
+        {activePage === 'Assignments' && (
+          <Assignments
+            darkMode={darkMode}
+            assignments={assignments}
+            setAssignments={setAssignments}
+          />
+        )}
+
       </main>
     </div>
   )
